@@ -1,4 +1,4 @@
-<p><img align="right" src="Completed_Project_Documentation/branding/acts-shine.gif" alt="ACTS" height="72"><img src="Completed_Project_Documentation/branding/cdac-bangalore-shine.gif" alt="C-DAC Bangalore" height="72"></p>
+<p><img align="right" src="Completed_Project_Documentation/branding/acts-readme.png" alt="ACTS" width="133" height="58"><img src="Completed_Project_Documentation/branding/cdac-bangalore-readme.png" alt="C-DAC Bangalore" width="133" height="58"></p>
 
 # ReturnIQ — E-Commerce Return Risk Intelligence
 
