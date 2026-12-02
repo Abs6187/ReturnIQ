@@ -4,6 +4,16 @@
 
 ReturnIQ estimates the probability that an e-commerce order will be returned using information available at checkout. It explains each score, estimates refund exposure in rupees, and helps sellers evaluate interventions such as sizing guidance, packaging checks, and delivery updates.
 
+## Project team and collaborators
+
+| Team member | Project focus |
+| --- | --- |
+| [Abhay Gupta](https://github.com/Abs6187) | Project lead, coordination and API integration |
+| [Anish Kumar](https://github.com/Anish-2001) | Model training and evaluation |
+| [Shivi Prajapati](https://github.com/shivi-prajapati) | Dashboard and prediction explanations |
+| [Hemant Singh Rathore](https://github.com/Hemant-2704) | Dataset sourcing and exploratory analysis |
+| [Abhishek Anil Jadhav](https://github.com/AbhishekJadhav111) | Data cleaning and feature engineering |
+
 ## Week-by-week project walkthrough
 
 The weeks below group the project work into a walkthrough, from problem definition through pilot evaluation.
