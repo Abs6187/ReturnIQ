@@ -1,4 +1,10 @@
-<p><img align="right" src="Completed_Project_Documentation/branding/acts-readme.png" alt="ACTS" width="133" height="58"><img src="Completed_Project_Documentation/branding/cdac-bangalore-readme.png" alt="C-DAC Bangalore" width="133" height="58"></p>
+<p align="center">
+  <img align="left" src="Completed_Project_Documentation/branding/cdac-bangalore-readme.png" alt="C-DAC Bangalore" width="133" height="58">
+  <img align="right" src="Completed_Project_Documentation/branding/acts-readme.png" alt="ACTS" width="133" height="58">
+  <strong>Built with</strong><br>
+  Python · FastAPI · Svelte<br>
+  XGBoost · TreeSHAP · SQLite
+</p>
 
 # ReturnIQ — E-Commerce Return Risk Intelligence
 
