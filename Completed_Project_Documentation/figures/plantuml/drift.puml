@@ -1,0 +1,43 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Feature drift and retraining
+
+start
+:Read recent audited feature rows; <<#DBEAFE>>
+if (At least 30 audit rows?) then (yes)
+  :Use current audit features; <<#DBEAFE>>
+else (no)
+  :Use the saved holdout sample if available; <<#FEF3C7>>
+endif
+:Compare to the feature reference profile using PSI; <<#EDE9FE>>
+:Stable below 0.10, watch from 0.10,\ndrift from 0.25; <<#EDE9FE>>
+if (Drift, model age or forced run triggers retraining?) then (yes)
+  :Train and evaluate a candidate; <<#EDE9FE>>
+  :Check evaluation compatibility and AUC tolerance; <<#EDE9FE>>
+  :Apply the promotion decision; <<#D1FAE5>>
+else (no)
+  :Retain the saved bundle; <<#D1FAE5>>
+endif
+stop
+@enduml

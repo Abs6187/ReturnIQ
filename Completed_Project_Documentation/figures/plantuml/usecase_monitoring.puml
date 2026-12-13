@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Model review and operations use cases
+
+left to right direction
+actor "Project reviewer" as reviewer #DBEAFE
+actor "Maintainer" as maintainer #DBEAFE
+rectangle "ReturnIQ review and maintenance" #F1F5F9 {
+  usecase "Check model metadata" as metadata #DBEAFE
+  usecase "Review prediction audit" as audit #DBEAFE
+  usecase "Inspect feature drift" as drift #DBEAFE
+  usecase "Check training eligibility" as eligibility #FEF3C7
+  usecase "Run candidate retraining" as train #D1FAE5
+  usecase "Review promotion result" as promote #D1FAE5
+}
+reviewer -- metadata
+reviewer -- audit
+reviewer -- drift
+maintainer -- metadata
+maintainer -- drift
+maintainer -- eligibility
+maintainer -- train
+maintainer -- promote
+legend bottom
+  Candidate retraining uses the local maintenance script.
+endlegend
+@enduml

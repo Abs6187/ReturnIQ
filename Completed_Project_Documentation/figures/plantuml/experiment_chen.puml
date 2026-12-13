@@ -1,0 +1,17 @@
+@startchen
+
+entity "Experiment" as EXPERIMENT {
+  id <<key>>
+  window_days
+  status
+}
+entity "Assignment" as ASSIGNMENT {
+  id <<key>>
+  order_id
+  arm
+}
+relationship "Enrolls" as ENROLLS {
+}
+ENROLLS -1- EXPERIMENT
+ENROLLS -N- ASSIGNMENT
+@endchen

@@ -1,0 +1,1265 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title ReturnIQ operational architecture
+left to right direction
+archimate #DBEAFE "Seller or operations team" as Seller <<business-actor>>
+archimate #FEF3C7 "Order review and triage" as Triage <<business-process>>
+archimate #D1FAE5 "Return-risk scoring" as Scoring <<application-service>>
+archimate #DBEAFE "ReturnIQ web application" as Web <<application-component>>
+Seller --> Triage : assigned to
+Scoring --> Triage : serves
+Web ..> Scoring : realizes
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title ReturnIQ system architecture
+left to right direction
+skinparam linetype polyline
+
+package "Clients" #EFF6FF {
+  component "Seller dashboard\nSvelte · /dashboard/" as Svelte #DBEAFE
+  component "Interactive API docs\nSwagger · /docs" as Swagger #DBEAFE
+  component "Checkout integration" as Client #DBEAFE
+}
+
+package "Request handlers" #F5F3FF {
+  component "Seller API\napi.main:app" as SellerAPI #EDE9FE
+  component "Checkout API\nPOST /api/v1/predict" as Checkout #EDE9FE
+  component "Streamlit seller view\nSeparate local process" as Streamlit #EDE9FE
+}
+
+package "Python application services" #ECFDF5 {
+  component "Order scoring and analysis\nCSV mapping · XGBoost · risk and loss" as Predictor #D1FAE5
+  component "Experiment workflow\nAssignment · delivery · outcome" as Experiment #D1FAE5
+  component "Audit storage\nPrediction history and features" as Audit #D1FAE5
+}
+
+package "Persistence" #FFFBEB {
+  artifact "Saved model bundle\nModels and preprocessing" as Models #FEF3C7
+  database "SQLite\nAudit and experiment records" as SQLite #FEF3C7
+}
+
+Svelte --> SellerAPI : HTTP requests
+Swagger --> SellerAPI : interactive calls
+Client --> Checkout : checkout features
+
+SellerAPI --> Predictor : scores and simulates
+SellerAPI --> Experiment : manages interventions
+SellerAPI --> Audit : logs and reads seller scores
+Checkout --> Predictor : requests probability and tier
+Streamlit --> Predictor : calls scorer directly
+Streamlit --> Experiment : calls workflow directly
+
+Predictor --> Models : loads artifacts
+Audit --> SQLite : stores prediction records
+Experiment --> SQLite : reads scores and stores outcomes
+
+caption The checkout API is available in the seller app and as a standalone FastAPI app.
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Assignment states from enrollment to outcome
+state "Awaiting delivery" as Waiting #DBEAFE
+state "Outcome window open" as Open #EDE9FE
+state "Eligible for outcome entry" as Eligible #FEF3C7
+state "Outcome recorded" as Recorded #D1FAE5
+[*] --> Waiting : enroll a scored order
+Waiting --> Open : record delivery
+Open --> Eligible : pass the delivery-based deadline
+Eligible --> Recorded : record return or no return
+Recorded --> [*]
+caption Delivery and maturity determine outcome eligibility.
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Example 30-day outcome window
+scale 5 as 80 pixels
+robust "Assignment" as assignment
+@0
+assignment is Enrolled
+@4
+assignment is "Window open"
+@34
+assignment is "Window ended"
+@37
+assignment is Recorded
+@42
+highlight 4 to 34 #EDE9FE : Return window
+highlight 34 to 37 #FEF3C7 : Ready for entry
+caption Days since enrollment. Delivery occurs on day 4 and the outcome is recorded on day 37.
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title SQLite audit and experiment relationships
+left to right direction
+hide circle
+
+entity "predictions" as Prediction #DBEAFE {
+  * id : INTEGER <<PK>>
+  --
+  order_id : TEXT
+  risk_level : TEXT
+  probability : REAL
+  expected_loss : REAL
+  model_version : TEXT
+}
+entity "assignments" as Assignment #D1FAE5 {
+  * id : INTEGER <<PK>>
+  --
+  * experiment_id : INTEGER <<FK>>
+  * prediction_id : INTEGER
+  * order_id : TEXT <<unique>>
+  * customer_key : TEXT
+  * arm : TEXT
+  delivered_at : TEXT
+  deadline : TEXT
+  returned : INTEGER
+}
+entity "experiments" as Experiment #EDE9FE {
+  * id : INTEGER <<PK>>
+  --
+  * status : TEXT
+  * window_days : INTEGER
+  * target_per_arm : INTEGER
+}
+
+Prediction ||..o| Assignment : lookup by prediction_id
+Experiment ||--o{ Assignment : foreign key experiment_id
+
+note bottom of Assignment
+  Each order_id is unique.
+  Each (experiment_id, customer_key) pair is unique.
+end note
+caption The prediction relationship is enforced by enrollment logic.
+@enduml
+
+@startditaa < --no-shadows, scale=1.6
+
+CSV batch scoring
+
+ +----------+     +------------+     +-----------+     +-----------+
+ | c9CF     |     | cDCF       |     | cAEF      |     | c9EC      |
+ | Order CSV+---->| Normalize  +---->| Score     +---->| Score rows|
+ |          |     | and check  |     | valid rows|     | and report|
+ +----------+     +------------+     +-----------+     +-----------+
+@endditaa
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+allowmixing
+hide empty members
+title Order scoring classes
+
+class "OrderInput" as OrderInput <<Pydantic schema>> #DBEAFE
+class "Predictor" as Predictor #EDE9FE {
+  +return_risk(payload)
+  +predict(payload)
+  +predict_batch(frame)
+}
+artifact "XGBoost classifier" as Classifier #D1FAE5
+artifact "XGBoost refund regressor" as Regressor #D1FAE5
+artifact "Preprocessing pipeline" as Preprocessor #FEF3C7
+
+class "Seller scoring route" as API #DBEAFE
+API ..> OrderInput : validates request with
+API ..> Predictor : calls predict()
+Predictor ..> Preprocessor : transforms features
+Predictor ..> Classifier : estimates return probability
+Predictor ..> Regressor : estimates conditional refund
+@enduml
+
+@startsalt
+
+skinparam backgroundColor #F4F7FB
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam dpi 155
+skinparam titleFontSize 25
+skinparam titleFontColor #142841
+title Holdout confusion matrix at threshold 0.30
+{#
+. | <b><color:#1D4ED8>Flagged</color> | <b><color:#6D28D9>Unflagged</color> | <b>Total
+Returned | <color:#047857>801</color> | <color:#BE123C>638</color> | 1,439
+Did not return | <color:#BE123C>1,163</color> | <color:#047857>6,724</color> | 7,887
+Total | 1,964 | 7,362 | 9,326
+}
+caption Source models/metrics.json. Mature project holdout.
+@endsalt
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title ReturnIQ deployment
+left to right direction
+
+actor "Seller" as Seller #DBEAFE
+actor "Checkout integrator" as Integrator #DBEAFE
+
+node "Local demo workstation" as Local #EFF6FF {
+  node "FastAPI process · TCP 8000" as LocalAPI #EDE9FE {
+    artifact "api.main:app\nSvelte and Swagger" as MainApp #F5F3FF
+  }
+  node "Streamlit process · TCP 8501" as Streamlit #DBEAFE
+  artifact "Local model files" as LocalModels #FEF3C7
+  database "Local SQLite" as LocalDB #FEF3C7
+}
+
+node "Standalone checkout deployment" as Public #ECFDF5 {
+  artifact "api.public:app\n/api/v1/predict" as PublicAPI #D1FAE5
+  artifact "Packaged model files" as PublicModels #FEF3C7
+}
+
+Seller --> MainApp : opens local seller UI
+Seller --> Streamlit : opens optional seller UI
+MainApp --> LocalModels : loads
+MainApp --> LocalDB : reads and writes
+Streamlit --> LocalModels : loads
+Streamlit --> LocalDB : reads and writes experiment data
+Integrator --> PublicAPI : submits checkout features
+PublicAPI --> PublicModels : loads
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Feature drift and retraining
+
+start
+:Read recent audited feature rows; <<#DBEAFE>>
+if (At least 30 audit rows?) then (yes)
+  :Use current audit features; <<#DBEAFE>>
+else (no)
+  :Use the saved holdout sample if available; <<#FEF3C7>>
+endif
+:Compare to the feature reference profile using PSI; <<#EDE9FE>>
+:Stable below 0.10, watch from 0.10,\ndrift from 0.25; <<#EDE9FE>>
+if (Drift, model age or forced run triggers retraining?) then (yes)
+  :Train and evaluate a candidate; <<#EDE9FE>>
+  :Check evaluation compatibility and AUC tolerance; <<#EDE9FE>>
+  :Apply the promotion decision; <<#D1FAE5>>
+else (no)
+  :Retain the saved bundle; <<#D1FAE5>>
+endif
+stop
+@enduml
+
+@startmath
+
+"E(loss)" = P("return") times ("conditional refund" + "handling cost")
+@endmath
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Randomized intervention workflow
+start
+partition "Enrollment" #EFF6FF {
+  :Submit an audited prediction and stable customer identifier; <<#DBEAFE>>
+  if (Same assignment already exists?) then (yes)
+    :Return the original assignment; <<#DBEAFE>>
+    stop
+  else (no)
+  endif
+  if (Open experiment and eligible prediction?) then (yes)
+    :Assign by salted customer hash using a 50/50 rule; <<#DBEAFE>>
+  else (no)
+    :Reject enrollment; <<#FFE4E6>>
+    stop
+  endif
+}
+partition "Dispatch" #ECFDF5 {
+  if (Treatment arm?) then (yes)
+    :Review suggested action and record status and cost; <<#D1FAE5>>
+  else (control)
+    :Use standard dispatch; <<#CFFAFE>>
+  endif
+  :Record actual delivery and compute outcome deadline; <<#D1FAE5>>
+}
+partition "Follow-up" #F5F3FF {
+  if (Full window elapsed and outcome recorded?) then (yes)
+    :Include outcome in the arm summary; <<#EDE9FE>>
+  else (pending)
+    :Keep outcome pending for follow-up; <<#FEF3C7>>
+  endif
+}
+stop
+@enduml
+
+@startchen
+
+entity "Experiment" as EXPERIMENT {
+  id <<key>>
+  window_days
+  status
+}
+entity "Assignment" as ASSIGNMENT {
+  id <<key>>
+  order_id
+  arm
+}
+relationship "Enrolls" as ENROLLS {
+}
+ENROLLS -1- EXPERIMENT
+ENROLLS -N- ASSIGNMENT
+@endchen
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title TreeSHAP score explanation
+
+start
+:Score the normalized order with XGBoost; <<#DBEAFE>>
+:Read the base value and signed\nTreeSHAP contributions; <<#EDE9FE>>
+:Add the terms in log-odds and\nconvert to return probability; <<#EDE9FE>>
+:Rank contributions by absolute magnitude; <<#D1FAE5>>
+:Show the five strongest signed terms; <<#D1FAE5>>
+note right
+  /api/explain exposes the full vector.
+  A contribution describes model behavior.
+end note
+stop
+@enduml
+
+@startchart
+
+title Mature holdout at score threshold 0.30
+h-axis ["True positive", "False positive", "False negative", "True negative"]
+v-axis "Orders" 0 --> 7500 grid
+bar [801, 1163, 638, 6724] #0F766E labels
+@endchart
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Seller CSV ingestion
+start
+partition "Upload and parse" #EFF6FF {
+  :POST /api/upload_csv with a CSV file; <<#DBEAFE>>
+  if (CSV readable and contains rows?) then (yes)
+  else (no)
+    :Return HTTP 422 with upload error; <<#FFE4E6>>
+    stop
+  endif
+}
+partition "Map and score" #ECFDF5 {
+  :Detect or select platform; <<#D1FAE5>>
+  :Map columns and report applied defaults; <<#D1FAE5>>
+  if (Column mapping succeeded?) then (yes)
+    :Score eligible rows; <<#D1FAE5>>
+  else (no)
+    :Return HTTP 422 with mapping error; <<#FFE4E6>>
+    stop
+  endif
+}
+partition "Response" #F5F3FF {
+  if (Any scores produced?) then (yes)
+    :Send summary, input mapping and up to 200 scored orders; <<#EDE9FE>>
+  else (no)
+    :Return HTTP 422 with scoring error; <<#FFE4E6>>
+  endif
+}
+stop
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title SDL view of CSV upload handling
+<style>
+activityDiagram {
+  activity {
+    BackgroundColor #DBEAFE
+    LineColor #64748B
+  }
+  diamond {
+    BackgroundColor #FEF3C7
+    LineColor #64748B
+  }
+}
+</style>
+start
+:Receive batch CSV; <<input>>
+:Parse and normalize columns; <<procedure>>
+if (Can the upload be scored?) then (yes)
+  :Run the batch predictor; <<procedure>>
+  :Return scored rows and intake report; <<output>>
+else (no)
+  :Return upload error; <<output>>
+endif
+stop
+@enduml
+
+@startnwdiag
+title ReturnIQ local demo network
+<style>
+root {
+  shadowing 0
+}
+</style>
+nwdiag {
+  network loopback {
+    address = "127.0.0.1"
+    color = "#DBEAFE"
+    browser [description = "Local browser"];
+    fastapi [description = "FastAPI and Svelte dashboard", color = "#EDE9FE", address = "TCP 8000"];
+    streamlit [description = "Optional Streamlit UI", color = "#D1FAE5", address = "TCP 8501"];
+  }
+}
+@endnwdiag
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Expected-loss calculation
+
+left to right direction
+rectangle "ReturnIQ classifier\nP(return) = 0.40" as risk #DBEAFE
+rectangle "Refund regressor\nConditional refund = ₹2,000" as refund #EDE9FE
+rectangle "Handling allowance\n₹200" as handling #FEF3C7
+rectangle "Conditional return cost\n₹2,200" as cost #FEF3C7
+rectangle "Expected loss\n0.40 × ₹2,200 = ₹880" as loss #D1FAE5
+refund --> cost
+handling --> cost
+risk --> loss
+cost --> loss
+caption Illustrative values. The conditional cost includes freight, restocking and support.
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Label maturity and temporal split
+
+start
+:49,000 ReturnIQ orders; <<#DBEAFE>>
+:Check the 30-day order-date window\nat the 30 September 2026 cutoff; <<#DBEAFE>>
+if (Full observation window elapsed?) then (yes)
+  :46,410 mature orders; <<#D1FAE5>>
+  :Split by time and apply the outer embargo; <<#D1FAE5>>
+  split
+    :35,211 retained outer training rows; <<#D1FAE5>>
+  split again
+    :9,326 holdout rows; <<#EDE9FE>>
+  split again
+    :1,873 embargoed rows; <<#FEF3C7>>
+  end split
+else (no)
+  :2,590 pending orders; <<#FEF3C7>>
+  :Exclude from fitting and evaluation; <<#FEF3C7>>
+endif
+stop
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Svelte dashboard navigation
+
+left to right direction
+rectangle "ReturnIQ dashboard\n/dashboard/" as dash #DBEAFE
+package "Orders" #EFF6FF {
+  rectangle "Overview" as overview #DBEAFE
+  rectangle "Risk portfolio" as portfolio #DBEAFE
+  rectangle "Score an order" as score #DBEAFE
+}
+package "Analysis" #ECFDF5 {
+  rectangle "Customer insights" as insights #D1FAE5
+  rectangle "What-if simulator" as scenario #D1FAE5
+}
+package "Operations" #F5F3FF {
+  rectangle "Interventions" as trial #EDE9FE
+  rectangle "Model health" as health #EDE9FE
+}
+dash --> overview
+dash --> portfolio
+dash --> score
+dash --> insights
+dash --> scenario
+dash --> trial
+dash --> health
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Example intervention assignment
+object "exampleExperiment : Experiment" as experiment #EDE9FE {
+  id = 7
+  window_days = 30
+  status = open
+}
+object "exampleAssignment : Assignment" as assignment #D1FAE5 {
+  id = 42
+  experiment_id = 7
+  order_id = DEMO-001
+  arm = treatment
+  action_status = pending
+}
+experiment -- assignment : contains
+caption Illustrative rows
+@enduml
+
+@startregex
+
+title Example format for project order IDs
+DEMO-[0-9]{3}
+@endregex
+
+@startebnf
+
+title Experiment summary route grammar
+summary_path = "/api/experiments/", experiment_id, "/summary";
+experiment_id = digit, { digit };
+digit = ? ASCII digit from 0 to 9 ?;
+@endebnf
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Risk tier and outreach policy
+
+start
+:Read the return probability; <<#DBEAFE>>
+if (Score is below the saved threshold?) then (yes)
+  :LOW / standard dispatch\nSaved threshold in this release is 0.30; <<#D1FAE5>>
+else (no)
+  if (Score is at least 0.58?) then (yes)
+    :HIGH; <<#FFE4E6>>
+  else (no)
+    :MEDIUM; <<#FEF3C7>>
+  endif
+  if (An estimated reason is available?) then (yes)
+    :Suggest reason-based outreach; <<#EDE9FE>>
+  else (no)
+    :Suggest general outreach; <<#EDE9FE>>
+  endif
+  :Seller chooses whether to act; <<#CFFAFE>>
+endif
+stop
+@enduml
+
+@startjson
+title Illustrative order-risk calculation
+<style>
+jsonDiagram {
+  node {
+    BackGroundColor #EFF6FF
+    LineColor #64748B
+    FontColor #172554
+  }
+  highlight {
+    BackGroundColor #D1FAE5
+    FontColor #14532D
+  }
+}
+</style>
+#highlight "expected_loss_inr"
+
+{
+  "order_id": "DEMO-001",
+  "return_probability": 0.40,
+  "estimated_refund_inr": 2000,
+  "handling_cost_inr": 200,
+  "expected_loss_inr": 880
+}
+@endjson
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title What-if scenario calculation
+
+start
+:Select medium and high-risk orders; <<#DBEAFE>>
+:Rank eligible orders by expected loss; <<#DBEAFE>>
+:At 80% coverage, target 10 orders\nwith ₹27,578.40 expected exposure; <<#EDE9FE>>
+:Apply 35% assumed deflection\nfor ₹9,652.44 projected gross savings; <<#EDE9FE>>
+:Subtract 10 × ₹125 intervention cost; <<#FEF3C7>>
+:Projected net savings ₹8,402.44; <<#D1FAE5>>
+stop
+caption Local sample documented on 24 November 2026. Deflection is a scenario assumption.
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Single-order scoring and audit
+
+box "Caller" #EFF6FF
+  actor "Seller / API client" as Seller #DBEAFE
+end box
+box "Request handling" #F5F3FF
+  participant "FastAPI" as API #EDE9FE
+end box
+box "Inference" #ECFDF5
+  participant "Predictor" as Model #D1FAE5
+end box
+box "Persistence" #FFFBEB
+  database "SQLite" as DB #FEF3C7
+end box
+
+Seller -> API : POST /api/predict
+alt #FFE4E6 Invalid order inputs
+  API --> Seller : HTTP 422 with validation detail
+else #DCFCE7 Accepted order
+  API -> Model : predict(order)
+  Model --> API : Risk, refund estimate, loss, drivers and action
+  API -> Model : feature_row(order)
+  Model --> API : Encoded features
+  API -> DB : Store score, features, model version and latency
+  DB --> API : Generated prediction_id
+  API --> Seller : Score response with prediction_id
+end
+@enduml
+
+@startsalt
+
+{
+  {+
+    <b><color:#1D4ED8>ReturnIQ</color> | Score order
+    [Score order] | [Batch upload] | [Experiments]
+  }
+  {+
+    <b><color:#6D28D9>Order inputs</color>
+    Order ID | "DEMO-001              "
+    Basket value (INR) | "2000                  "
+    [Score order]
+  }
+  {#
+    <b><color:#047857>Illustrative result</color> | .
+    Return probability | 40%
+    Risk tier | Medium
+    Expected loss (INR) | 880
+  }
+}
+@endsalt
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Model fitting and release
+
+start
+:Form temporal fit, validation and holdout slices; <<#DBEAFE>>
+:Fit feature encoders on the fit slice; <<#DBEAFE>>
+:Apply SMOTE to the classifier fit slice; <<#EDE9FE>>
+:Train XGBoost classifier and conditional refund regressor; <<#EDE9FE>>
+:Use later validation for early stopping\nand threshold selection under a 25% alert cap; <<#FEF3C7>>
+:Evaluate on the untouched holdout; <<#CFFAFE>>
+:Save fitted artifacts, preprocessing, threshold and metrics; <<#D1FAE5>>
+stop
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Intervention use cases
+
+left to right direction
+actor "Seller / experiment operator" as seller #DBEAFE
+actor "Project reviewer" as reviewer #DBEAFE
+rectangle "ReturnIQ intervention workflow" #F1F5F9 {
+  usecase "Create or close experiment" as manage #DBEAFE
+  usecase "Enroll an eligible order" as enroll #DBEAFE
+  usecase "Assign customer to an arm" as assign #DBEAFE
+  usecase "Record action and cost" as action #D1FAE5
+  usecase "Confirm delivery" as delivery #D1FAE5
+  usecase "Record mature outcome" as outcome #D1FAE5
+  usecase "Inspect arm results and\npending outcomes" as report #EDE9FE
+}
+seller -- manage
+seller -- enroll
+seller -- action
+seller -- delivery
+seller -- outcome
+seller -- report
+reviewer -- report
+enroll ..> assign : <<include>>
+note bottom of outcome
+  Final follow-up requires the full
+  delivery-anchored return window.
+end note
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Model review and operations use cases
+
+left to right direction
+actor "Project reviewer" as reviewer #DBEAFE
+actor "Maintainer" as maintainer #DBEAFE
+rectangle "ReturnIQ review and maintenance" #F1F5F9 {
+  usecase "Check model metadata" as metadata #DBEAFE
+  usecase "Review prediction audit" as audit #DBEAFE
+  usecase "Inspect feature drift" as drift #DBEAFE
+  usecase "Check training eligibility" as eligibility #FEF3C7
+  usecase "Run candidate retraining" as train #D1FAE5
+  usecase "Review promotion result" as promote #D1FAE5
+}
+reviewer -- metadata
+reviewer -- audit
+reviewer -- drift
+maintainer -- metadata
+maintainer -- drift
+maintainer -- eligibility
+maintainer -- train
+maintainer -- promote
+legend bottom
+  Candidate retraining uses the local maintenance script.
+endlegend
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Scoring and seller use cases
+
+left to right direction
+actor "Seller" as seller #DBEAFE
+rectangle "ReturnIQ scoring and analysis" #F1F5F9 {
+  usecase "Score a single order" as score #DBEAFE
+  usecase "Estimate return risk,\nrefund and expected loss" as estimates #DBEAFE
+  usecase "Write prediction audit" as audit #EDE9FE
+  usecase "Inspect feature contributions" as explain #DBEAFE
+  usecase "Review portfolio" as portfolio #D1FAE5
+  usecase "Upload seller CSV" as upload #D1FAE5
+  usecase "Review input mappings" as mapping #D1FAE5
+  usecase "Run a what-if scenario" as whatif #FEF3C7
+}
+seller -- score
+seller -- explain
+seller -- portfolio
+seller -- upload
+seller -- mapping
+seller -- whatif
+score ..> estimates : <<include>>
+score ..> audit : <<include>>
+legend bottom
+  The <<include>> links describe a successful single-order score.
+endlegend
+@enduml
+
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title ReturnIQ use cases
+
+left to right direction
+actor "Seller / operations user" as seller #DBEAFE
+actor "Checkout API client" as client #DBEAFE
+actor "Project reviewer" as reviewer #DBEAFE
+rectangle ReturnIQ #F1F5F9 {
+  usecase "Get checkout risk tier" as checkout #EDE9FE
+  usecase "Score a seller order" as score #DBEAFE
+  usecase "Inspect risk and explanation" as explain #DBEAFE
+  usecase "Upload seller CSV" as upload #DBEAFE
+  usecase "Estimate scenario impact" as simulate #D1FAE5
+  usecase "Manage intervention experiment" as experiment #D1FAE5
+  usecase "Review model and audit evidence" as audit #EDE9FE
+}
+client -- checkout
+seller -- score
+seller -- explain
+seller -- upload
+seller -- simulate
+seller -- experiment
+reviewer -- explain
+reviewer -- audit
+reviewer -- simulate
+legend bottom
+  Actors describe how ReturnIQ is used.
+  One person may perform more than one role.
+endlegend
+@enduml

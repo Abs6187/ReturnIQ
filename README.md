@@ -31,6 +31,10 @@ ReturnIQ estimates the likelihood of an e-commerce return using information avai
 | <a href="https://github.com/Hemant-2704"><img src="https://avatars.githubusercontent.com/u/138379432?s=88&v=4" width="44" height="44" alt="Hemant Singh Rathore"></a> | [Hemant Singh Rathore](https://github.com/Hemant-2704) | Dataset sourcing and exploratory analysis |
 | <a href="https://github.com/AbhishekJadhav111"><img src="https://avatars.githubusercontent.com/u/206343809?s=88&v=4" width="44" height="44" alt="Abhishek Anil Jadhav"></a> | [Abhishek Anil Jadhav](https://github.com/AbhishekJadhav111) | Data cleaning and feature engineering |
 
+## Phase 2 — Approved SRS
+
+The mentor approved revision 1.3 on 13 December 2026. The [SRS documentation package](Completed_Project_Documentation/README.md) includes the PDF and Word files, two reference editions, and the color PlantUML diagrams.
+
 ## Data and starter notebook
 
 - [ReturnIQ Ecommerce Returns on Kaggle](https://www.kaggle.com/datasets/abhaygupta619/returniq-ecommerce-returns/data) contains 49,000 orders across six linked CSVs, covering customers, products, orders, basket lines, returns and reviews.

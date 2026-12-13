@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title SQLite audit and experiment relationships
+left to right direction
+hide circle
+
+entity "predictions" as Prediction #DBEAFE {
+  * id : INTEGER <<PK>>
+  --
+  order_id : TEXT
+  risk_level : TEXT
+  probability : REAL
+  expected_loss : REAL
+  model_version : TEXT
+}
+entity "assignments" as Assignment #D1FAE5 {
+  * id : INTEGER <<PK>>
+  --
+  * experiment_id : INTEGER <<FK>>
+  * prediction_id : INTEGER
+  * order_id : TEXT <<unique>>
+  * customer_key : TEXT
+  * arm : TEXT
+  delivered_at : TEXT
+  deadline : TEXT
+  returned : INTEGER
+}
+entity "experiments" as Experiment #EDE9FE {
+  * id : INTEGER <<PK>>
+  --
+  * status : TEXT
+  * window_days : INTEGER
+  * target_per_arm : INTEGER
+}
+
+Prediction ||..o| Assignment : lookup by prediction_id
+Experiment ||--o{ Assignment : foreign key experiment_id
+
+note bottom of Assignment
+  Each order_id is unique.
+  Each (experiment_id, customer_key) pair is unique.
+end note
+caption The prediction relationship is enforced by enrollment logic.
+@enduml

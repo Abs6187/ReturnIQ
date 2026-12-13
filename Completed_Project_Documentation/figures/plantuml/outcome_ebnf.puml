@@ -1,0 +1,7 @@
+@startebnf
+
+title Experiment summary route grammar
+summary_path = "/api/experiments/", experiment_id, "/summary";
+experiment_id = digit, { digit };
+digit = ? ASCII digit from 0 to 9 ?;
+@endebnf

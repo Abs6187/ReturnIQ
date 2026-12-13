@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title SDL view of CSV upload handling
+<style>
+activityDiagram {
+  activity {
+    BackgroundColor #DBEAFE
+    LineColor #64748B
+  }
+  diamond {
+    BackgroundColor #FEF3C7
+    LineColor #64748B
+  }
+}
+</style>
+start
+:Receive batch CSV; <<input>>
+:Parse and normalize columns; <<procedure>>
+if (Can the upload be scored?) then (yes)
+  :Run the batch predictor; <<procedure>>
+  :Return scored rows and intake report; <<output>>
+else (no)
+  :Return upload error; <<output>>
+endif
+stop
+@enduml

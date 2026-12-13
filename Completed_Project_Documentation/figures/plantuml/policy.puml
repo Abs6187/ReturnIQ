@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Risk tier and outreach policy
+
+start
+:Read the return probability; <<#DBEAFE>>
+if (Score is below the saved threshold?) then (yes)
+  :LOW / standard dispatch\nSaved threshold in this release is 0.30; <<#D1FAE5>>
+else (no)
+  if (Score is at least 0.58?) then (yes)
+    :HIGH; <<#FFE4E6>>
+  else (no)
+    :MEDIUM; <<#FEF3C7>>
+  endif
+  if (An estimated reason is available?) then (yes)
+    :Suggest reason-based outreach; <<#EDE9FE>>
+  else (no)
+    :Suggest general outreach; <<#EDE9FE>>
+  endif
+  :Seller chooses whether to act; <<#CFFAFE>>
+endif
+stop
+@enduml

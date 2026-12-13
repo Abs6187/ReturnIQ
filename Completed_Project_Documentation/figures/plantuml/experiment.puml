@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Randomized intervention workflow
+start
+partition "Enrollment" #EFF6FF {
+  :Submit an audited prediction and stable customer identifier; <<#DBEAFE>>
+  if (Same assignment already exists?) then (yes)
+    :Return the original assignment; <<#DBEAFE>>
+    stop
+  else (no)
+  endif
+  if (Open experiment and eligible prediction?) then (yes)
+    :Assign by salted customer hash using a 50/50 rule; <<#DBEAFE>>
+  else (no)
+    :Reject enrollment; <<#FFE4E6>>
+    stop
+  endif
+}
+partition "Dispatch" #ECFDF5 {
+  if (Treatment arm?) then (yes)
+    :Review suggested action and record status and cost; <<#D1FAE5>>
+  else (control)
+    :Use standard dispatch; <<#CFFAFE>>
+  endif
+  :Record actual delivery and compute outcome deadline; <<#D1FAE5>>
+}
+partition "Follow-up" #F5F3FF {
+  if (Full window elapsed and outcome recorded?) then (yes)
+    :Include outcome in the arm summary; <<#EDE9FE>>
+  else (pending)
+    :Keep outcome pending for follow-up; <<#FEF3C7>>
+  endif
+}
+stop
+@enduml

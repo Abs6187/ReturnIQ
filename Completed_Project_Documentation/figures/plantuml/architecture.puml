@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title ReturnIQ system architecture
+left to right direction
+skinparam linetype polyline
+
+package "Clients" #EFF6FF {
+  component "Seller dashboard\nSvelte · /dashboard/" as Svelte #DBEAFE
+  component "Interactive API docs\nSwagger · /docs" as Swagger #DBEAFE
+  component "Checkout integration" as Client #DBEAFE
+}
+
+package "Request handlers" #F5F3FF {
+  component "Seller API\napi.main:app" as SellerAPI #EDE9FE
+  component "Checkout API\nPOST /api/v1/predict" as Checkout #EDE9FE
+  component "Streamlit seller view\nSeparate local process" as Streamlit #EDE9FE
+}
+
+package "Python application services" #ECFDF5 {
+  component "Order scoring and analysis\nCSV mapping · XGBoost · risk and loss" as Predictor #D1FAE5
+  component "Experiment workflow\nAssignment · delivery · outcome" as Experiment #D1FAE5
+  component "Audit storage\nPrediction history and features" as Audit #D1FAE5
+}
+
+package "Persistence" #FFFBEB {
+  artifact "Saved model bundle\nModels and preprocessing" as Models #FEF3C7
+  database "SQLite\nAudit and experiment records" as SQLite #FEF3C7
+}
+
+Svelte --> SellerAPI : HTTP requests
+Swagger --> SellerAPI : interactive calls
+Client --> Checkout : checkout features
+
+SellerAPI --> Predictor : scores and simulates
+SellerAPI --> Experiment : manages interventions
+SellerAPI --> Audit : logs and reads seller scores
+Checkout --> Predictor : requests probability and tier
+Streamlit --> Predictor : calls scorer directly
+Streamlit --> Experiment : calls workflow directly
+
+Predictor --> Models : loads artifacts
+Audit --> SQLite : stores prediction records
+Experiment --> SQLite : reads scores and stores outcomes
+
+caption The checkout API is available in the seller app and as a standalone FastAPI app.
+@enduml

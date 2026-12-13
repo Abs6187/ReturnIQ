@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title What-if scenario calculation
+
+start
+:Select medium and high-risk orders; <<#DBEAFE>>
+:Rank eligible orders by expected loss; <<#DBEAFE>>
+:At 80% coverage, target 10 orders\nwith ₹27,578.40 expected exposure; <<#EDE9FE>>
+:Apply 35% assumed deflection\nfor ₹9,652.44 projected gross savings; <<#EDE9FE>>
+:Subtract 10 × ₹125 intervention cost; <<#FEF3C7>>
+:Projected net savings ₹8,402.44; <<#D1FAE5>>
+stop
+caption Local sample documented on 24 November 2026. Deflection is a scenario assumption.
+@enduml

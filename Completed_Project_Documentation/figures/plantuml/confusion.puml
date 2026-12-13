@@ -1,0 +1,17 @@
+@startsalt
+
+skinparam backgroundColor #F4F7FB
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 15
+skinparam dpi 155
+skinparam titleFontSize 25
+skinparam titleFontColor #142841
+title Holdout confusion matrix at threshold 0.30
+{#
+. | <b><color:#1D4ED8>Flagged</color> | <b><color:#6D28D9>Unflagged</color> | <b>Total
+Returned | <color:#047857>801</color> | <color:#BE123C>638</color> | 1,439
+Did not return | <color:#BE123C>1,163</color> | <color:#047857>6,724</color> | 7,887
+Total | 1,964 | 7,362 | 9,326
+}
+caption Source models/metrics.json. Mature project holdout.
+@endsalt

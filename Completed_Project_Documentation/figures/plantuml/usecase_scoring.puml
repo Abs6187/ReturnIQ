@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Scoring and seller use cases
+
+left to right direction
+actor "Seller" as seller #DBEAFE
+rectangle "ReturnIQ scoring and analysis" #F1F5F9 {
+  usecase "Score a single order" as score #DBEAFE
+  usecase "Estimate return risk,\nrefund and expected loss" as estimates #DBEAFE
+  usecase "Write prediction audit" as audit #EDE9FE
+  usecase "Inspect feature contributions" as explain #DBEAFE
+  usecase "Review portfolio" as portfolio #D1FAE5
+  usecase "Upload seller CSV" as upload #D1FAE5
+  usecase "Review input mappings" as mapping #D1FAE5
+  usecase "Run a what-if scenario" as whatif #FEF3C7
+}
+seller -- score
+seller -- explain
+seller -- portfolio
+seller -- upload
+seller -- mapping
+seller -- whatif
+score ..> estimates : <<include>>
+score ..> audit : <<include>>
+legend bottom
+  The <<include>> links describe a successful single-order score.
+endlegend
+@enduml

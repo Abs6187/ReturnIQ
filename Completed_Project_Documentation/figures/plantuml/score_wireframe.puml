@@ -1,0 +1,21 @@
+@startsalt
+
+{
+  {+
+    <b><color:#1D4ED8>ReturnIQ</color> | Score order
+    [Score order] | [Batch upload] | [Experiments]
+  }
+  {+
+    <b><color:#6D28D9>Order inputs</color>
+    Order ID | "DEMO-001              "
+    Basket value (INR) | "2000                  "
+    [Score order]
+  }
+  {#
+    <b><color:#047857>Illustrative result</color> | .
+    Return probability | 40%
+    Risk tier | Medium
+    Expected loss (INR) | 880
+  }
+}
+@endsalt

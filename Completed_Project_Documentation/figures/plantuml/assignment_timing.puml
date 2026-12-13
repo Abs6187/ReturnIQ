@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Example 30-day outcome window
+scale 5 as 80 pixels
+robust "Assignment" as assignment
+@0
+assignment is Enrolled
+@4
+assignment is "Window open"
+@34
+assignment is "Window ended"
+@37
+assignment is Recorded
+@42
+highlight 4 to 34 #EDE9FE : Return window
+highlight 34 to 37 #FEF3C7 : Ready for entry
+caption Days since enrollment. Delivery occurs on day 4 and the outcome is recorded on day 37.
+@enduml

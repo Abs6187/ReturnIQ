@@ -1,0 +1,25 @@
+@startjson
+title Illustrative order-risk calculation
+<style>
+jsonDiagram {
+  node {
+    BackGroundColor #EFF6FF
+    LineColor #64748B
+    FontColor #172554
+  }
+  highlight {
+    BackGroundColor #D1FAE5
+    FontColor #14532D
+  }
+}
+</style>
+#highlight "expected_loss_inr"
+
+{
+  "order_id": "DEMO-001",
+  "return_probability": 0.40,
+  "estimated_refund_inr": 2000,
+  "handling_cost_inr": 200,
+  "expected_loss_inr": 880
+}
+@endjson

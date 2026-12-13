@@ -1,0 +1,7 @@
+@startchart
+
+title Mature holdout at score threshold 0.30
+h-axis ["True positive", "False positive", "False negative", "True negative"]
+v-axis "Orders" 0 --> 7500 grid
+bar [801, 1163, 638, 6724] #0F766E labels
+@endchart

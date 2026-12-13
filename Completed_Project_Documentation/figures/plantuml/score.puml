@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Single-order scoring and audit
+
+box "Caller" #EFF6FF
+  actor "Seller / API client" as Seller #DBEAFE
+end box
+box "Request handling" #F5F3FF
+  participant "FastAPI" as API #EDE9FE
+end box
+box "Inference" #ECFDF5
+  participant "Predictor" as Model #D1FAE5
+end box
+box "Persistence" #FFFBEB
+  database "SQLite" as DB #FEF3C7
+end box
+
+Seller -> API : POST /api/predict
+alt #FFE4E6 Invalid order inputs
+  API --> Seller : HTTP 422 with validation detail
+else #DCFCE7 Accepted order
+  API -> Model : predict(order)
+  Model --> API : Risk, refund estimate, loss, drivers and action
+  API -> Model : feature_row(order)
+  Model --> API : Encoded features
+  API -> DB : Store score, features, model version and latency
+  DB --> API : Generated prediction_id
+  API --> Seller : Score response with prediction_id
+end
+@enduml

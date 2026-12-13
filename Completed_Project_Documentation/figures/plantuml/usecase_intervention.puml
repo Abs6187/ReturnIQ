@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Intervention use cases
+
+left to right direction
+actor "Seller / experiment operator" as seller #DBEAFE
+actor "Project reviewer" as reviewer #DBEAFE
+rectangle "ReturnIQ intervention workflow" #F1F5F9 {
+  usecase "Create or close experiment" as manage #DBEAFE
+  usecase "Enroll an eligible order" as enroll #DBEAFE
+  usecase "Assign customer to an arm" as assign #DBEAFE
+  usecase "Record action and cost" as action #D1FAE5
+  usecase "Confirm delivery" as delivery #D1FAE5
+  usecase "Record mature outcome" as outcome #D1FAE5
+  usecase "Inspect arm results and\npending outcomes" as report #EDE9FE
+}
+seller -- manage
+seller -- enroll
+seller -- action
+seller -- delivery
+seller -- outcome
+seller -- report
+reviewer -- report
+enroll ..> assign : <<include>>
+note bottom of outcome
+  Final follow-up requires the full
+  delivery-anchored return window.
+end note
+@enduml

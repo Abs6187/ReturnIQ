@@ -1,0 +1,10 @@
+@startditaa < --no-shadows, scale=1.6
+
+CSV batch scoring
+
+ +----------+     +------------+     +-----------+     +-----------+
+ | c9CF     |     | cDCF       |     | cAEF      |     | c9EC      |
+ | Order CSV+---->| Normalize  +---->| Score     +---->| Score rows|
+ |          |     | and check  |     | valid rows|     | and report|
+ +----------+     +------------+     +-----------+     +-----------+
+@endditaa

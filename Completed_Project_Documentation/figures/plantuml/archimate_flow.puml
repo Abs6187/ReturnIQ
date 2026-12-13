@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title ReturnIQ operational architecture
+left to right direction
+archimate #DBEAFE "Seller or operations team" as Seller <<business-actor>>
+archimate #FEF3C7 "Order review and triage" as Triage <<business-process>>
+archimate #D1FAE5 "Return-risk scoring" as Scoring <<application-service>>
+archimate #DBEAFE "ReturnIQ web application" as Web <<application-component>>
+Seller --> Triage : assigned to
+Scoring --> Triage : serves
+Web ..> Scoring : realizes
+@enduml

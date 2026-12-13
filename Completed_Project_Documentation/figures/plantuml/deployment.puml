@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title ReturnIQ deployment
+left to right direction
+
+actor "Seller" as Seller #DBEAFE
+actor "Checkout integrator" as Integrator #DBEAFE
+
+node "Local demo workstation" as Local #EFF6FF {
+  node "FastAPI process · TCP 8000" as LocalAPI #EDE9FE {
+    artifact "api.main:app\nSvelte and Swagger" as MainApp #F5F3FF
+  }
+  node "Streamlit process · TCP 8501" as Streamlit #DBEAFE
+  artifact "Local model files" as LocalModels #FEF3C7
+  database "Local SQLite" as LocalDB #FEF3C7
+}
+
+node "Standalone checkout deployment" as Public #ECFDF5 {
+  artifact "api.public:app\n/api/v1/predict" as PublicAPI #D1FAE5
+  artifact "Packaged model files" as PublicModels #FEF3C7
+}
+
+Seller --> MainApp : opens local seller UI
+Seller --> Streamlit : opens optional seller UI
+MainApp --> LocalModels : loads
+MainApp --> LocalDB : reads and writes
+Streamlit --> LocalModels : loads
+Streamlit --> LocalDB : reads and writes experiment data
+Integrator --> PublicAPI : submits checkout features
+PublicAPI --> PublicModels : loads
+@enduml

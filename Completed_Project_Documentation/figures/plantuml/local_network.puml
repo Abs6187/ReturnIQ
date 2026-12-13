@@ -1,0 +1,17 @@
+@startnwdiag
+title ReturnIQ local demo network
+<style>
+root {
+  shadowing 0
+}
+</style>
+nwdiag {
+  network loopback {
+    address = "127.0.0.1"
+    color = "#DBEAFE"
+    browser [description = "Local browser"];
+    fastapi [description = "FastAPI and Svelte dashboard", color = "#EDE9FE", address = "TCP 8000"];
+    streamlit [description = "Optional Streamlit UI", color = "#D1FAE5", address = "TCP 8501"];
+  }
+}
+@endnwdiag

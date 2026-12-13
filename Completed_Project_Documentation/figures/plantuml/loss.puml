@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam defaultFontColor #172554
+skinparam titleFontColor #172554
+skinparam titleFontSize 22
+skinparam ArrowColor #475569
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam componentStyle rectangle
+skinparam componentBorderColor #64748B
+skinparam packageBorderColor #64748B
+skinparam rectangleBorderColor #64748B
+skinparam actorBorderColor #1D4ED8
+skinparam usecaseBorderColor #64748B
+skinparam classBorderColor #64748B
+skinparam objectBorderColor #64748B
+skinparam stateBorderColor #64748B
+skinparam databaseBorderColor #64748B
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Expected-loss calculation
+
+left to right direction
+rectangle "ReturnIQ classifier\nP(return) = 0.40" as risk #DBEAFE
+rectangle "Refund regressor\nConditional refund = ₹2,000" as refund #EDE9FE
+rectangle "Handling allowance\n₹200" as handling #FEF3C7
+rectangle "Conditional return cost\n₹2,200" as cost #FEF3C7
+rectangle "Expected loss\n0.40 × ₹2,200 = ₹880" as loss #D1FAE5
+refund --> cost
+handling --> cost
+risk --> loss
+cost --> loss
+caption Illustrative values. The conditional cost includes freight, restocking and support.
+@enduml

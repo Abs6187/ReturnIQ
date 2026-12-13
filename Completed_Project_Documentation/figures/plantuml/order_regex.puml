@@ -1,0 +1,5 @@
+@startregex
+
+title Example format for project order IDs
+DEMO-[0-9]{3}
+@endregex

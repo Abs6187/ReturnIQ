@@ -1,0 +1,4 @@
+@startmath
+
+"E(loss)" = P("return") times ("conditional refund" + "handling cost")
+@endmath
