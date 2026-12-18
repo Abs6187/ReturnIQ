@@ -1,0 +1,61 @@
+ReturnIQ Ecommerce Returns
+Kaggle file information, column descriptions, and provenance
+https://www.kaggle.com/datasets/abhaygupta619/returniq-ecommerce-returns/data
+
+PROVENANCE
+The ReturnIQ project produced the records through a simulation of Indian e-commerce. Orders cover 1 October 2024 through 30 September 2026. The release organizes customers, products, orders, basket lines, return events, and scripted reviews into six CSVs. Join order-related tables on order_id, and link customers and products by their respective IDs. Amounts are in Indian rupees (INR). Return dates and reviews describe post-order events.
+
+README.md
+Dataset guide covering the source, table sizes, join keys, and the 30-day return-labeling rule.
+
+customers.csv
+Customer reference table with 9,000 rows. Each row describes one customer ID, signup date, and state or territory code.
+customer_id — Unique customer identifier. Join to orders.csv and reviews.csv.
+signup_date — Customer account signup date in YYYY-MM-DD format.
+state — Two-letter Indian state or union territory code recorded for the customer.
+
+order_items.csv
+71,868 order lines with product, quantity, and price details. An order can have more than one line.
+order_id — Order identifier. Join to orders.csv. An order can appear on multiple lines.
+product_id — Product identifier. Join to products.csv. Together with order_id, it identifies the line.
+category — Catalog category associated with the line’s product.
+quantity — Number of units of this product in the order line.
+unit_price — Price per unit before the line discount, in INR.
+discount_pct — Percentage discount applied to the unit price. A value of 18 means 18%.
+rating — Product’s catalog rating copied onto the order line, on a five-point scale.
+line_value — Line total in INR after discount. Calculated as quantity × unit_price × (1 − discount_pct / 100).
+
+orders.csv
+49,000 orders with placement date, customer, payment, channel, shipping fee, and delivery duration. The table has one row per order.
+order_id — Unique order identifier. Use it to join order lines, return events, and reviews.
+customer_id — Identifier of the customer who placed the order. Join to customers.csv.
+order_date — Order placement date in YYYY-MM-DD format.
+payment_method — Payment type. COD is cash on delivery. Prepaid indicates payment before delivery.
+channel — Order channel, recorded as Marketplace, Web, or App.
+state — Two-letter Indian state or union territory code associated with the order.
+shipping_fee — Shipping fee charged for the order, in INR. Zero indicates no fee.
+delivery_days — Elapsed days from placement to delivery. This is observed after checkout.
+days_since_signup — Customer account age in days at order placement. Negative date differences are stored as zero.
+
+products.csv
+Catalog table with 600 products. Each row gives the product ID, category, base price, and catalog rating.
+product_id — Unique catalog product identifier. Join to order_items.csv.
+category — Retail category assigned to the product.
+base_price — Catalog price per unit before order-line discounts, in INR.
+rating — Product-level catalog rating on a five-point scale.
+
+returns.csv
+10,794 recorded return events with a date, reason, and refund amount. The table has at most one row per order.
+order_id — Identifier of the returned order. Join to orders.csv. The file includes orders with a recorded return.
+return_date — Date of the return event in YYYY-MM-DD format. Compare it with order_date to apply a fixed return window.
+return_reason — Text category describing why the order was returned.
+refund_amount — Order-level refund amount associated with the return, in INR.
+
+reviews.csv
+49,000 scripted post-purchase reviews, one per order, with rating and review date.
+review_id — Unique review identifier.
+order_id — Identifier of the reviewed order. Join to orders.csv.
+customer_id — Identifier of the reviewer. Join to customers.csv.
+review_date — Date of the review in YYYY-MM-DD format. The review comes after the order.
+rating — Star rating for this review. Values are integers from 1 to 5.
+body — Scripted review text reflecting a post-purchase experience. Exclude it from a checkout-time prediction model.

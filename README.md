@@ -31,6 +31,25 @@ ReturnIQ estimates the likelihood of an e-commerce return using information avai
 | <a href="https://github.com/Hemant-2704"><img src="https://avatars.githubusercontent.com/u/138379432?s=88&v=4" width="44" height="44" alt="Hemant Singh Rathore"></a> | [Hemant Singh Rathore](https://github.com/Hemant-2704) | Dataset sourcing and exploratory analysis |
 | <a href="https://github.com/AbhishekJadhav111"><img src="https://avatars.githubusercontent.com/u/206343809?s=88&v=4" width="44" height="44" alt="Abhishek Anil Jadhav"></a> | [Abhishek Anil Jadhav](https://github.com/AbhishekJadhav111) | Data cleaning and feature engineering |
 
+## Software publication roadmap
+
+| Phase | Scope | Publication status |
+| --- | --- | --- |
+| 1 | Problem definition and synthetic dataset foundation | [Source and setup](data/README.md) |
+| 2 | Software requirements and system design | [Approved SRS](Completed_Project_Documentation/README.md) |
+| 3 | Return labels, temporal splits and checkout feature engineering | Planned source release |
+| 4 | XGBoost, neural model comparison and model evaluation | Planned source release |
+| 5 | TreeSHAP, threshold selection and rupee-denominated return exposure | Planned source release |
+| 6 | FastAPI public prediction and seller APIs | Planned source release |
+| 7 | Svelte seller dashboard and prediction explanations | Planned source release |
+| 8 | Portfolio analytics, audit and model monitoring | Planned source release |
+| 9 | Intervention experiments and outcome tracking | Planned source release |
+| 10 | Integrated software, tests and demonstration | Planned source release |
+
+## Phase 1 — Dataset foundation
+
+The first software publication includes the Python simulator, the six-table data dictionary and instructions to reproduce the dataset. See [Phase 1 setup](data/README.md).
+
 ## Phase 2 — Approved SRS
 
 The mentor approved revision 1.3 on 13 December 2026. The [SRS documentation package](Completed_Project_Documentation/README.md) includes the PDF and Word files, two reference editions, and the color PlantUML diagrams.
