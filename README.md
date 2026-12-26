@@ -37,7 +37,7 @@ ReturnIQ estimates the likelihood of an e-commerce return using information avai
 | --- | --- | --- |
 | 1 | Problem definition and synthetic dataset foundation | [Source and setup](data/README.md) |
 | 2 | Software requirements and system design | [Approved SRS](Completed_Project_Documentation/README.md) |
-| 3 | Return labels, temporal splits and checkout feature engineering | Planned source release |
+| 3 | Return labels, temporal splits and checkout feature engineering | [Source and setup](returniq/README.md) |
 | 4 | XGBoost, neural model comparison and model evaluation | Planned source release |
 | 5 | TreeSHAP, threshold selection and rupee-denominated return exposure | Planned source release |
 | 6 | FastAPI public prediction and seller APIs | Planned source release |
@@ -53,6 +53,10 @@ The first software publication includes the Python simulator, the six-table data
 ## Phase 2 — Approved SRS
 
 The mentor approved revision 1.3 on 13 December 2026. The [SRS documentation package](Completed_Project_Documentation/README.md) includes the PDF and Word files, two reference editions, and the color PlantUML diagrams.
+
+## Phase 3 — Checkout features
+
+[Build and verify the ReturnIQ feature matrix](returniq/README.md) with 30-day labels, prior customer history and a chronological holdout.
 
 ## Data and starter notebook
 
