@@ -1,0 +1,194 @@
+{
+  "benchmark": "ReturnIQ chronological synthetic checkout holdout",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "sklearn": "1.6.1",
+  "training_wall_seconds": 28.06,
+  "splits": {
+    "fit": {
+      "orders": 29789,
+      "returns": 7647,
+      "first_order_date": "2024-10-01",
+      "last_order_date": "2025-12-05"
+    },
+    "validation": {
+      "orders": 3559,
+      "returns": 602,
+      "first_order_date": "2026-01-05",
+      "last_order_date": "2026-03-01"
+    },
+    "test": {
+      "orders": 9326,
+      "returns": 1439,
+      "first_order_date": "2026-04-01",
+      "last_order_date": "2026-08-30"
+    }
+  },
+  "features": [
+    "basket_value",
+    "item_count",
+    "total_qty",
+    "max_price",
+    "min_price",
+    "avg_price",
+    "avg_discount",
+    "max_discount",
+    "avg_rating",
+    "delivery_days",
+    "shipping_fee",
+    "is_cod",
+    "customer_prior_orders",
+    "customer_prior_returns",
+    "customer_prior_return_rate",
+    "days_since_signup",
+    "is_first_order",
+    "category_code",
+    "category_return_rate",
+    "order_month",
+    "order_dow"
+  ],
+  "constant_features": {
+    "delivery_days": 5.0
+  },
+  "reference_review_count": 1479,
+  "fit_orders_after_smote": 33213,
+  "tuning_trials": [
+    {
+      "seed": 42,
+      "best_epoch": 5,
+      "epochs_run": 13,
+      "validation_pr_auc": 0.4313642090988323,
+      "config": {
+        "k": 16,
+        "width": 96,
+        "blocks": 2,
+        "dropout": 0.1,
+        "lr": 0.002
+      }
+    },
+    {
+      "seed": 42,
+      "best_epoch": 2,
+      "epochs_run": 10,
+      "validation_pr_auc": 0.43044505721377224,
+      "config": {
+        "k": 16,
+        "width": 128,
+        "blocks": 3,
+        "dropout": 0.15,
+        "lr": 0.002
+      }
+    },
+    {
+      "seed": 42,
+      "best_epoch": 5,
+      "epochs_run": 13,
+      "validation_pr_auc": 0.43440205091305906,
+      "config": {
+        "k": 24,
+        "width": 128,
+        "blocks": 3,
+        "dropout": 0.1,
+        "lr": 0.001
+      }
+    },
+    {
+      "seed": 42,
+      "best_epoch": 5,
+      "epochs_run": 13,
+      "validation_pr_auc": 0.4343290261694337,
+      "config": {
+        "k": 16,
+        "width": 160,
+        "blocks": 3,
+        "dropout": 0.2,
+        "lr": 0.001
+      }
+    }
+  ],
+  "ensemble_runs": [
+    {
+      "seed": 42,
+      "best_epoch": 5,
+      "epochs_run": 13,
+      "validation_pr_auc": 0.43440205091305906,
+      "config": {
+        "k": 24,
+        "width": 128,
+        "blocks": 3,
+        "dropout": 0.1,
+        "lr": 0.001
+      }
+    },
+    {
+      "seed": 17,
+      "best_epoch": 2,
+      "epochs_run": 10,
+      "validation_pr_auc": 0.42904511808365847,
+      "config": {
+        "k": 24,
+        "width": 128,
+        "blocks": 3,
+        "dropout": 0.1,
+        "lr": 0.001
+      }
+    },
+    {
+      "seed": 83,
+      "best_epoch": 2,
+      "epochs_run": 10,
+      "validation_pr_auc": 0.4302850148032935,
+      "config": {
+        "k": 24,
+        "width": 128,
+        "blocks": 3,
+        "dropout": 0.1,
+        "lr": 0.001
+      }
+    }
+  ],
+  "models": {
+    "xgboost": {
+      "trees": 108,
+      "threshold": 0.35,
+      "validation_flag_rate": 0.18179263838156787,
+      "test_flag_rate": 0.1585888912717135,
+      "precision": 0.4455713319810683,
+      "recall": 0.45795691452397497,
+      "f1": 0.4516792323509253,
+      "roc_auc": 0.7985268463256141,
+      "pr_auc": 0.4365363226944109,
+      "average_precision": 0.4372190256045082
+    },
+    "mlp": {
+      "hidden_layers": [
+        32,
+        16
+      ],
+      "epochs": 11,
+      "threshold": 0.35,
+      "validation_flag_rate": 0.21073335206518684,
+      "test_flag_rate": 0.26013296161269567,
+      "precision": 0.343363561417972,
+      "recall": 0.5788742182070883,
+      "f1": 0.43104786545924967,
+      "roc_auc": 0.7726340959379941,
+      "pr_auc": 0.38648670065206836,
+      "average_precision": 0.3871919813625731
+    },
+    "tabm": {
+      "threshold": 0.4,
+      "validation_flag_rate": 0.20876650744591177,
+      "validation_pr_auc": 0.43414880837817865,
+      "test_flag_rate": 0.20180141539781257,
+      "test_flagged_orders": 1882,
+      "precision": 0.39054197662061635,
+      "recall": 0.5107713690062543,
+      "f1": 0.44263775971093045,
+      "roc_auc": 0.7847407786478096,
+      "pr_auc": 0.4065828487813303,
+      "average_precision": 0.40730005307384043,
+      "recall_at_xgboost_review_count": 0.4343293954134816
+    }
+  }
+}

@@ -38,7 +38,7 @@ ReturnIQ estimates the likelihood of an e-commerce return using information avai
 | 1 | Problem definition and synthetic dataset foundation | [Source and setup](data/README.md) |
 | 2 | Software requirements and system design | [Approved SRS](Completed_Project_Documentation/README.md) |
 | 3 | Return labels, temporal splits and checkout feature engineering | [Source and setup](returniq/README.md) |
-| 4 | XGBoost, neural model comparison and model evaluation | Planned source release |
+| 4 | XGBoost, neural model comparison and model evaluation | [Training and results](reports/README.md) |
 | 5 | TreeSHAP, threshold selection and rupee-denominated return exposure | Planned source release |
 | 6 | FastAPI public prediction and seller APIs | Planned source release |
 | 7 | Svelte seller dashboard and prediction explanations | Planned source release |
@@ -57,6 +57,12 @@ The mentor approved revision 1.3 on 13 December 2026. The [SRS documentation pac
 ## Phase 3 — Checkout features
 
 [Build and verify the ReturnIQ feature matrix](returniq/README.md) with 30-day labels, prior customer history and a chronological holdout.
+
+## Phase 4 — Model training and evaluation
+
+[Run the comparison](reports/README.md) on 19 checkout features. On 9,326 mature synthetic holdout orders, XGBoost achieved a ROC-AUC of 0.796 and the multilayer perceptron achieved 0.773.
+
+The approved Software Design Document, revision 1.0 dated 31 December 2026, is available as [PDF](Completed_Project_Documentation/SDD_PGCP_CD_00004.pdf) and [Word](Completed_Project_Documentation/SDD_PGCP_CD_00004.docx). It covers the complete system, including features scheduled for later releases.
 
 ## Data and starter notebook
 

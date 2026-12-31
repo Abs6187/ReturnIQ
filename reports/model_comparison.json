@@ -1,0 +1,91 @@
+{
+  "dataset": "bundled synthetic ReturnIQ orders",
+  "seed": 42,
+  "label_policy": {
+    "as_of": "2026-09-30T00:00:00",
+    "window_days": 30,
+    "anchor": "order_date",
+    "total_orders": 49000,
+    "mature_orders": 46410,
+    "pending_orders": 2590
+  },
+  "splits": {
+    "fit": {
+      "orders": 29789,
+      "returns": 7647,
+      "first_order_date": "2024-10-01",
+      "last_order_date": "2025-12-05"
+    },
+    "validation": {
+      "orders": 3559,
+      "returns": 602,
+      "first_order_date": "2026-01-05",
+      "last_order_date": "2026-03-01"
+    },
+    "test": {
+      "orders": 9326,
+      "returns": 1439,
+      "first_order_date": "2026-04-01",
+      "last_order_date": "2026-08-30"
+    }
+  },
+  "features": [
+    "basket_value",
+    "item_count",
+    "total_qty",
+    "max_price",
+    "min_price",
+    "avg_price",
+    "avg_discount",
+    "max_discount",
+    "avg_rating",
+    "shipping_fee",
+    "is_cod",
+    "customer_prior_orders",
+    "customer_prior_returns",
+    "customer_prior_return_rate",
+    "days_since_signup",
+    "is_first_order",
+    "category_code",
+    "order_month",
+    "order_dow"
+  ],
+  "fit_orders_after_smote": 33213,
+  "threshold_policy": "validation cost minimization under a 25% validation alert cap",
+  "pr_auc_method": "trapezoidal area under the precision-recall curve",
+  "versions": {
+    "scikit_learn": "1.6.1",
+    "xgboost": "3.0.5",
+    "numpy": "2.4.6"
+  },
+  "models": {
+    "xgboost": {
+      "trees": 87,
+      "threshold": 0.35,
+      "validation_flag_rate": 0.1986513065467828,
+      "test_flag_rate": 0.1774608621059404,
+      "precision": 0.427190332326284,
+      "recall": 0.49131341209173035,
+      "f1": 0.45701357466063347,
+      "roc_auc": 0.7955394178349451,
+      "pr_auc": 0.43455876858011305,
+      "average_precision": 0.43521582910431067
+    },
+    "mlp": {
+      "hidden_layers": [
+        32,
+        16
+      ],
+      "epochs": 9,
+      "threshold": 0.35,
+      "validation_flag_rate": 0.21747681933127283,
+      "test_flag_rate": 0.23118164271927943,
+      "precision": 0.3645640074211503,
+      "recall": 0.5462126476719944,
+      "f1": 0.4372739916550765,
+      "roc_auc": 0.7725089791145658,
+      "pr_auc": 0.38752344702313857,
+      "average_precision": 0.3879129269095113
+    }
+  }
+}

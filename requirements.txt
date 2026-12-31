@@ -1,2 +1,7 @@
 numpy>=2.0
 pandas>=2.2
+scikit-learn>=1.6
+imbalanced-learn>=0.14
+xgboost>=3.0
+joblib>=1.4
+threadpoolctl>=3.5

@@ -109,11 +109,12 @@ def split_by_time(df: pd.DataFrame, test_frac: float = 0.20) -> tuple[pd.DataFra
     """Out-of-time split: the most recent `test_frac` of orders form the test set."""
     df = df.sort_values("order_date").reset_index(drop=True)
     cutoff = df["order_date"].quantile(1 - test_frac)
-    # Leave the entire 30-day outcome window before the first test day.
-    train = df[df["order_date"] + pd.Timedelta(days=30) < cutoff].copy()
+    # Respect the actual label deadline when an observation policy is supplied.
+    deadline = df.get("label_deadline", df["order_date"] + pd.Timedelta(days=30))
+    train = df[(df["order_date"] < cutoff) & (deadline < cutoff)].copy()
     test = df[df["order_date"] >= cutoff].copy()
     if train.empty or test.empty:
-        raise ValueError("Need more order dates for a 30-day gap and a holdout")
+        raise ValueError("Insufficient dates for the label window and holdout")
     return train, test
 
 
